@@ -1,9 +1,10 @@
 export default async function checkEmailTaken(email){
-    const takenEmails = ['yishak@gmail.com','tamirat@gmail.com','gebre@gmail.com'];
-    if(!email) return false;
-    await new Promise((resolve)=> (setTimeout(resolve,800)));
-    const isTaken = takenEmails.includes(email.toLowerCase().trim());
-    return isTaken;
+   const response = await fetch(`/api/emails/check?email=${encodeURIComponent(email)}`);
+   if(!response.ok){
+    throw new Error(`Http error! Status: ${response.status}`);
+   }
+   const data = await response.json();
+   return data.taken;
 }
 export async function submitSignup(data){
   await new Promise((resolve)=> setTimeout(resolve,1000));
