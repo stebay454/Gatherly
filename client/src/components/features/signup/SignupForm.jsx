@@ -87,18 +87,26 @@ export default function SignupForm({onNavigate}){
         },
         shouldFocusError: false
     })
-     const onValid = async (data) => {
+   const onValid = async (data) => {
     try {
       await submitSignup(data);
       setCreatedUsername(data.username);
     } catch (error) {
-      if (error.status === 409) {
-        // Map 409 conflict exceptions onto the username input field path
-        setError("username", {
+      const fieldEntries = error.fields ? Object.entries(error.fields) : [];
+
+      if ((error.status === 409 || error.status === 422) && fieldEntries.length > 0) {
+        
+        for (const [fieldName, message] of fieldEntries){
+         setError(fieldName, {
           type: "server",
-          message: error.message
+          message,
         });
-     
+        }
+      } else if(error.status === 409){
+        setError('username', {
+          type: 'server',
+          message: error.message,
+        });
       } else {
         setError("root.server",{
           type:"server",

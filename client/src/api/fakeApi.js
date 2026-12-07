@@ -6,19 +6,32 @@ export default async function checkEmailTaken(email){
    const data = await response.json();
    return data.taken;
 }
-export async function submitSignup(data){
-  await new Promise((resolve)=> setTimeout(resolve,1000));
-  if(data?.username?.toLowerCase().trim()==='admin'){
-   const error = new Error('This username is already taken');
-   error.status = 409;
-   throw error;
+
+export async function submitSignup(result){
+
+  const payload = {
+    username: result ?. username,
+    email: result ?. email,
+    password: result ?. password,
+    country: result ?. country,
   }
-  else if(data?.username?.toLowerCase().trim()==='boom'){
-    const error = new Error('Something went wrong, try again');
-    error.status = 500;
+   const response = await fetch(`/api/signup`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  
+   const data = await response.json().catch(() => ({}));
+   if(!response.ok){
+    const error = new Error(data ?. error || 'Error happened trying to submit the username.');
+    error.status = response.status;
+    error.fields = data ?.fields ?? null;
     throw error;
-  }
+  } 
 }
+
 export async function checkPromo(promo){
   const takenPromo = ['promos','codes','peace'];
   if(!promo) return false;
