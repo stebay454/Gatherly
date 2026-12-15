@@ -59,10 +59,10 @@ import { checkPromo } from '../api/fakeApi.js';
     .or(z.literal(''))
     .refine(async(promo)=> {
       if(!promo) return true;
-      const isTaken = await checkPromo(promo);
-      return !isTaken;
+      const valid = await checkPromo(promo);
+      return valid;
     },{
-      message:"That promo is already registered"
+      message:"invalid or expired promo given."
     })
  });
 

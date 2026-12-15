@@ -25,7 +25,7 @@ export async function submitSignup(result){
   
    const data = await response.json().catch(() => ({}));
    if(!response.ok){
-    const error = new Error(data ?. error || 'Error happened trying to submit the username.');
+    const error = new Error(data ?. error || 'Error happened trying to submit.');
     error.status = response.status;
     error.fields = data ?.fields ?? null;
     throw error;
@@ -33,19 +33,38 @@ export async function submitSignup(result){
 }
 
 export async function checkPromo(promo){
-  const takenPromo = ['promos','codes','peace'];
-  if(!promo) return false;
-  await new Promise((resolve)=> (setTimeout(resolve,800)));
-  const isTaken = takenPromo.includes(promo.toLowerCase().trim());
-  return isTaken;
+  const response = await fetch(`/api/promo/validate?promo=${encodeURIComponent(promo)}`);
+  if(!response.ok){
+    throw new Error(`Http error! Status: ${response.status}`);
+   }
+   const data = await response.json();
+   return data.valid;
 }
 
 export async function submitOrder(data){
- await new Promise((resolve) => setTimeout(resolve,1200));
+ const payload = {
+   quantity: data ?. quantity,
+   attendees: data ?. attendees,
+   address: data ?. address,
+   city: data ?. city,
+   cardNumber: data ?. cardNumber,
+   expiry: data ?. expiry,
+   cvc: data ?. cvc,
+   promo: data ?. promo
+ } 
+ const response = await fetch(`/api/orders`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+ });
 
- if(data?.promo?.toLowerCase().trim() === 'reject'){
-  const error = new Error("This order cannot be processed because this promotional code has expired.")
-  error.status = 409;
-  throw error;
- }
+  const result = await response.json().catch(() => ({}));
+   if(!response.ok){
+    const error = new Error(result ?. error || 'Error happened trying to submit.');
+    error.status = response.status;
+    error.fields = result ?.fields ?? null;
+    throw error;
+}
 }
