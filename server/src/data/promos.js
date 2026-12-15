@@ -1,0 +1,1 @@
+export const VALID_PROMO = ['promo','promos','peace'];
